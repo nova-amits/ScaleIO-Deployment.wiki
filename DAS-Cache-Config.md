@@ -1,4 +1,6 @@
-STEPS :::
+STEPS ::
+
+=========
 
 Run save_fdisk.sh script on the node or save the output of `fdisk -l` on the node (SVM)
 Run 'add_vd.sh' script on ESX host to add the SSD as a Virtual Drive (VD) wait for few minutes for scanning to complete , :LOCATION : : /vmfs/volumes/USCA-PROD-SSD-01 (do the LUN mapping in advance)
@@ -11,89 +13,93 @@ Copy the DAS software and install it by running with scaleio option :/SanDiskDAS
 make sure the DAS software is installed with SIO option by running the following command : `fscli --get-param | grep AlwaysBypassOffsetKb` and out put should look like this : (on each SVM)
 make sure the cluster is healthy and there is no error or any rebalance in progress (on each SVM)
 Run add_das.sh script on the node, this script will do the following  ( on SVM )
-        it will add the HDD to the DAS config 
-        Start the SDS services which were stopped in the step 6
-        create 18 cache slots using newly added SSD
-        map/assign the cache slots to HDD drives
+it will add the HDD to the DAS config 
+Start the SDS services which were stopped in the step 6
+create 18 cache slots using newly added SSD
+map/assign the cache slots to HDD drives
 
 
 
-ScaleIO-:~/working # sh save_fdisk.sh
+`ScaleIO-:~/working # sh save_fdisk.sh`
+
+`[root@esx] cd /vmfs/volumes/USCA-PROD-SSD-01`
+
+`[root@esx/vmfs/volumes/5a0f0807-3969e38f-97ab-246e96693650] sh add_vd.sh`
+
+> Adding drive at 32:0 to VD ...
+> Controller = 0
+> Status = Success
+> Description = Add VD Succeeded
+
+> 23/23 RAID0 Optl  RW     Yes     NRWTD -   OFF 744.625 GB
+> Setting name for the added SSD for DAS ...
+> Controller = 0
+> Status = Success
+> Description = None
+
+'> Detailed Status' :
+
+> ------------------------------------------------
+> VD Property Value          Status  ErrCd ErrMsg
+> ------------------------------------------------
+> 23 Name     ScIO_Cache_SSD Success     0 -
+> ------------------------------------------------
 
 
-
-[root@esx] cd /vmfs/volumes/USCA-PROD-SSD-01
-[root@esx/vmfs/volumes/5a0f0807-3969e38f-97ab-246e96693650] sh add_vd.sh
-Adding drive at 32:0 to VD ...
-Controller = 0
-Status = Success
-Description = Add VD Succeeded
-
-23/23 RAID0 Optl  RW     Yes     NRWTD -   OFF 744.625 GB
-Setting name for the added SSD for DAS ...
-Controller = 0
-Status = Success
-Description = None
-
-Detailed Status :
-===============
-
-------------------------------------------------
-VD Property Value          Status  ErrCd ErrMsg
-------------------------------------------------
-23 Name     ScIO_Cache_SSD Success     0 -
-------------------------------------------------
-
-
-23/23 RAID0 Optl  RW     Yes     NRWTD -   OFF 744.625 GB ScIO_Cache_SSD
-Starting scan on the ESX host for the newly added VD ....
-Getting the NAA name for the newly added disk on ESX ....
-   Device Display Name: Local DELL Disk (naa.61866da0baea950021aeef5c0bc9570c)
+> 23/23 RAID0 Optl  RW     Yes     NRWTD -   OFF 744.625 GB ScIO_Cache_SSD
+> Starting scan on the ESX host for the newly added VD ....
+> Getting the NAA name for the newly added disk on ESX ....
+>    Device Display Name: Local DELL Disk (naa.61866da0baea950021aeef5c0bc9570c)
    
-   
-ScaleIO-:~/working # sh comp_fdisk.sh
-Newly added SD is .. : /dev/sdy 799.5
-The following is the NAA ID for the newly added disk sdy: wwn-0x61866da0baebac0021aef6eb7ac652fc
+  
+`ScaleIO-:~/working # sh comp_fdisk.sh`
+
+> Newly added SD is .. : /dev/sdy 799.5
+> The following is the NAA ID for the newly added disk sdy: wwn-0x61866da0baebac0021aef6eb7ac652fc
+
 
 inactivate PD :: 
 
-ScaleIO-:~/working # /opt/emc/scaleio/sds/bin/delete_service.sh
-ScaleIO-~/working #
+`ScaleIO-:~/working # /opt/emc/scaleio/sds/bin/delete_service.sh`
+
+`ScaleIO-~/working #`
 
 
-ScaleIO-:~/working # /tmp/SanDiskDASCacheInstaller-1.4.7.94-20170213-SLES-all.run -- --sio
-Verifying archive integrity... All good.
-Uncompressing The installer for SanDiskDASCache SE for Linux...................................................................
-Checking whether kernel 3.0.101_0.46_default is supported....
-kernel 3.0.101_0.46_default is supported...
-COMMERCIAL END USER LICENSE AGREEMENT
-....
-....
-Do you accept the license agreement?(y or n)y
-Preparing...                ########################################### [100%]
-   1:fiop                   ########################################### [100%]
-Updating module dependencies...done!
-Configuring rc script...which: no systemctl in (/sbin:/bin:/usr/sbin:/usr/bin:/usr/X11R6/bin)
-done
-Starting Fio devices: Waiting for Ctrl device...
-Control device online: (type YES to skip) >  Ok
-Kernel module installed!
-Setting new license...
-ScaleIO Detected, trying alternative license
-Successfully activated alternative license for ScaleIO environment
-Detected ScaleIO installation; Adjusting parameters.
-done
-ScaleIO-:~/working #
+`ScaleIO-:~/working # /tmp/SanDiskDASCacheInstaller-1.4.7.94-20170213-SLES-all.run -- --sio`
+
+> Verifying archive integrity... All good.
+> Uncompressing The installer for SanDiskDASCache SE for Linux...................................................................
+> Checking whether kernel 3.0.101_0.46_default is supported....
+> kernel 3.0.101_0.46_default is supported...
+> COMMERCIAL END USER LICENSE AGREEMENT
+> ....
+> ....
+***
+
+> Do you accept the license agreement?(y or n)y
+> Preparing...                ########################################### [100%]
+>    1:fiop                   ########################################### [100%]
+> Updating module dependencies...done!
+> Configuring rc script...which: no systemctl in (/sbin:/bin:/usr/sbin:/usr/bin:/usr/X11R6/bin)
+> done
+> Starting Fio devices: Waiting for Ctrl device...
+> Control device online: (type YES to skip) >  Ok
+> Kernel module installed!
+> Setting new license...
+> ScaleIO Detected, trying alternative license
+> Successfully activated alternative license for ScaleIO environment
+> Detected ScaleIO installation; Adjusting parameters.
+> done
+> ScaleIO-10-176-72-60:~/working #
 
 
+`ScaleIO-:~/working # fscli -l`
 
-ScaleIO-:~/working # fscli -l
 List is empty. No volumes under SanDisk DAS Cache control.
 ScaleIO-:~/working #
 
+`ScaleIO-1:~/working # sh add_das.sh`
 
-
-ScaleIO-1:~/working # sh add_das.sh
 Collecting SCSI devices for respective HDD ...
  Adding HDD to DAS Cache Configuration ....
 ORG_PATH = /dev/sdc
@@ -190,7 +196,7 @@ ORG_PATH = /dev/sdx
 Acceleration succeeded for /dev/disk/by-id/scsi-361866da0b8fe1c0021aa9f82f97cfa87
 ScaleIO-:~/working #
 
-ScaleIO-:~/working # fscli -l |egrep "Cache|dev_name|ACCELERATED"
+`ScaleIO-:~/working # fscli -l |egrep "Cache|dev_name|ACCELERATED"`
      dev_name    = /dev/fio-0:/dev/sdc
      Cache tag   = 0xaf22a508c2ad
      **** ACCELERATED: WRITE BACK [0x00000004] ****
@@ -212,3 +218,9 @@ ScaleIO-:~/working # fscli -l |egrep "Cache|dev_name|ACCELERATED"
      
      
 
+
+***
+
+***
+
+***
