@@ -18,12 +18,12 @@ Run add_das.sh script on the node, this script will do the following  ( on SVM )
 
 
 
-ScaleIO-10-176-72-49:~/working # sh save_fdisk.sh
+ScaleIO-:~/working # sh save_fdisk.sh
 
 
 
-[root@nrusca-csp1041:] cd /vmfs/volumes/USCA-PROD-SSD-01
-[root@nrusca-csp1041:/vmfs/volumes/5a0f0807-3969e38f-97ab-246e96693650] sh add_vd.sh
+[root@esx] cd /vmfs/volumes/USCA-PROD-SSD-01
+[root@esx/vmfs/volumes/5a0f0807-3969e38f-97ab-246e96693650] sh add_vd.sh
 Adding drive at 32:0 to VD ...
 Controller = 0
 Status = Success
@@ -51,17 +51,17 @@ Getting the NAA name for the newly added disk on ESX ....
    Device Display Name: Local DELL Disk (naa.61866da0baea950021aeef5c0bc9570c)
    
    
-ScaleIO-10-176-72-60:~/working # sh comp_fdisk.sh
+ScaleIO-:~/working # sh comp_fdisk.sh
 Newly added SD is .. : /dev/sdy 799.5
 The following is the NAA ID for the newly added disk sdy: wwn-0x61866da0baebac0021aef6eb7ac652fc
 
 inactivate PD :: 
 
-ScaleIO-10-176-72-47:~/working # /opt/emc/scaleio/sds/bin/delete_service.sh
-ScaleIO-10-176-72-47:~/working #
+ScaleIO-:~/working # /opt/emc/scaleio/sds/bin/delete_service.sh
+ScaleIO-~/working #
 
 
-ScaleIO-10-176-72-60:~/working # /tmp/SanDiskDASCacheInstaller-1.4.7.94-20170213-SLES-all.run -- --sio
+ScaleIO-:~/working # /tmp/SanDiskDASCacheInstaller-1.4.7.94-20170213-SLES-all.run -- --sio
 Verifying archive integrity... All good.
 Uncompressing The installer for SanDiskDASCache SE for Linux...................................................................
 Checking whether kernel 3.0.101_0.46_default is supported....
@@ -83,17 +83,17 @@ ScaleIO Detected, trying alternative license
 Successfully activated alternative license for ScaleIO environment
 Detected ScaleIO installation; Adjusting parameters.
 done
-ScaleIO-10-176-72-60:~/working #
+ScaleIO-:~/working #
 
 
 
-ScaleIO-10-176-72-47:~/working # fscli -l
+ScaleIO-:~/working # fscli -l
 List is empty. No volumes under SanDisk DAS Cache control.
-ScaleIO-10-176-72-47:~/working #
+ScaleIO-:~/working #
 
 
 
-ScaleIO-10-176-72-47:~/working # sh add_das.sh
+ScaleIO-1:~/working # sh add_das.sh
 Collecting SCSI devices for respective HDD ...
  Adding HDD to DAS Cache Configuration ....
 ORG_PATH = /dev/sdc
@@ -188,9 +188,9 @@ ORG_PATH = /dev/sdw
 Acceleration succeeded for /dev/disk/by-id/scsi-361866da0b8fe1c0021aa9f83f98cda03
 ORG_PATH = /dev/sdx
 Acceleration succeeded for /dev/disk/by-id/scsi-361866da0b8fe1c0021aa9f82f97cfa87
-ScaleIO-10-176-72-47:~/working #
+ScaleIO-:~/working #
 
-ScaleIO-10-176-72-47:~/working # fscli -l |egrep "Cache|dev_name|ACCELERATED"
+ScaleIO-:~/working # fscli -l |egrep "Cache|dev_name|ACCELERATED"
      dev_name    = /dev/fio-0:/dev/sdc
      Cache tag   = 0xaf22a508c2ad
      **** ACCELERATED: WRITE BACK [0x00000004] ****
